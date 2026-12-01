@@ -1,0 +1,23 @@
+# Local secrets, evidence and filled configuration
+*.local.json
+*.local.ps1
+*.wfw
+*.pol
+*.clixml
+*.log
+*.pcap
+*.pcapng
+*.etl
+*.zip
+*.key
+*.pem
+.env
+.env.*
+backups/
+evidence/
+logs/
+private/
+gpo-tests/
+gpo-trials/
+config/*.json
+!config/*.example.json
