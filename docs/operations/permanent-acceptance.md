@@ -46,7 +46,7 @@
 
 ## 10B — постоянная установка
 
-Запуск 20:15:03, завершение около 20:16. Проверены исходная политика, executable hash, RDP, ожидаемый egress, предыдущий SYSTEM rollback. Создана свежая WFW backup и копия GroupPolicy. Зарегистрирован triggerless SYSTEM recovery (ServiceAccount/Highest), затем отдельная 10-min страховочная задача. Девять правил из [архитектуры](../architecture.md) созданы до изменения профилей; gpupdate exit0, Local GPO и ActiveStore проверены. Smoke ON/OFF/ON: HTTPS200 → 000/exit7 → 200, LAN/RDP PASS, ожидаемый egress. Сохранены финальные WFW и GroupPolicy, XML задач. Временный таймер удалён с 535 с запаса, повторная проверка strict/RDP/recovery PASS. PERMANENT_KILL_SWITCH_COMMITTED=YES. Не изменены Happ config, NIC, ACL, UAC, BootProbe task. 
+Запуск 20:15:03, завершение около 20:16. Проверены исходная политика, executable hash, RDP, ожидаемый egress, предыдущий SYSTEM rollback. Создана свежая WFW backup и копия GroupPolicy. Зарегистрирован triggerless SYSTEM recovery (ServiceAccount/Highest), затем отдельная 10-min страховочная задача. Девять правил из [архитектуры](../architecture.md) созданы до изменения профилей; gpupdate exit0, Local GPO и ActiveStore проверены. Smoke ON/OFF/ON: HTTPS200 → 000/exit7 → 200, LAN/RDP PASS, ожидаемый egress. Сохранены финальные WFW и GroupPolicy, XML задач. Временный таймер удалён с 535 с запаса, повторная проверка strict/RDP/recovery PASS. PERMANENT_KILL_SWITCH_COMMITTED=YES. Не изменены Happ config, NIC, ACL, UAC, BootProbe task. Отдельный постоянный пакетный захват после удаления таймера не проводился; подтверждены smoke и строгая политика до/после disarm. 
 
 | Текущий параметр по итоговому отчёту | Значение |
 |---|---|
