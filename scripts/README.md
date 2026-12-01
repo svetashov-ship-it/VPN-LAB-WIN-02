@@ -44,7 +44,7 @@
 | 07-EXPERIMENT-F-TRANSITIONS | первый transition cycle | ABORTED: VPN readiness; ETL сохранён |
 | 07-EXPERIMENT-F-R2 | анализ F1, повтор F2 | PASS F2 |
 | 08-XRAY-CRASH-TEST | принудительное завершение Xray | PASS |
-| 09-REBOOT-TRIAL / VERIFY / ANALYZE | startup SYSTEM probe и capture | PASS после фактического reboot; первый VERIFY до trial не выполнен |
+| 09-REBOOT-TRIAL / VERIFY / ANALYZE | startup SYSTEM probe и capture | PASS после фактического reboot; первый VERIFY до trial не подтвердил новую загрузку |
 | 10-FINAL-ACCEPTANCE | расширенные сетевые пробы | PASS, оператор SMB/печать PASS |
 | 10-COMMIT-READY | baseline и последний rollback | PASS |
 | 10-PERMANENT-COMMIT | постоянная установка и recovery | PASS, временный таймер удалён |
