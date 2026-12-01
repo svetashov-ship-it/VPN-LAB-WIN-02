@@ -1,6 +1,6 @@
 # PCAPNG Analyzer v0.3-P1
 
-**Принят для ограниченного аудита на Windows PowerShell 5.1 по испытаниям 2026-12-01 18:01–18:06.** Основа — предоставленный пользователем исходный блок v0.3 (1037 строк), реально прошедший A/B регрессию 2026-12-01 17:47:50. Адаптация сохраняет декодер и ожидаемые A/B результаты; добавляет локальную конфигурацию, режим Analyze, проверки и счётчики.
+**Принят для ограниченного аудита на Windows PowerShell 5.1 по испытаниям 2026-12-01 18:01–18:06, затем применён к восьми строгим захватам C–F/08/09/10A.** Основа — предоставленный пользователем исходный блок v0.3 (1037 строк), реально прошедший A/B регрессию 2026-12-01 17:47:50. Адаптация сохраняет декодер и ожидаемые A/B результаты; добавляет локальную конфигурацию, режим Analyze, проверки и счётчики.
 
 ## Файлы и настройка
 
@@ -23,7 +23,7 @@ Little-endian PCAPNG, Ethernet, EPB, IPv4/IPv6 с ограниченным на�
 
 1. Сверить SHA опубликованного скрипта и локальной копии, проверить синтаксис средствами PowerShell parser, затем Regression на A/B.
 2. Analyze на B с теми же hash/size/count, сравнить итоговые показатели с Regression. Отдельно испытать неверный hash и несуществующий файл: должны завершиться ошибкой без ложного PASS.
-3. Только после этого C–F по [пакетному аудиту](../../docs/operations/packet-security-audit.md). Для C–F требуется новый временный rollback; анализатор не активирует Kill Switch и не проверяет его состояние.
+3. Только после этого C–F (выполнены 2026-12-01) по [пакетному аудиту](../../docs/operations/packet-security-audit.md). Для C–F требуется новый временный rollback; анализатор не активирует Kill Switch и не проверяет его состояние.
 4. Зафиксировать результаты и SHA коммита. Не изменять исходные capture.
 
 Проверка публикации: статическая проверка преобразования, JSON, известных чувствительных данных и маркеров START/END. Позднее PowerShell parser errors0, runtime Regression A/B PASS, Analyze A/B exact numerical PASS, wrong SHA/missing file/wrong count rejected. Синтетические adversarial tests не выполнялись.
@@ -31,3 +31,7 @@ Little-endian PCAPNG, Ethernet, EPB, IPv4/IPv6 с ограниченным на�
 ## Подтверждённое развёртывание
 
 Коммит исходника a7481430274ce1ee7de3503f1d6c62542fccdc7e. Установленный script SHA256 C167A4629090F7B081DAA9349045DF709E72A2FC6AD2F56A9D1D21CCCB3B090E. Рабочий каталог %ProgramData%/VPN-LAB-WIN-02/tools/pcapng-v0.3-P1. Рабочий config остаётся Mode=Regression. Для Analyze создавать отдельные локальные копии и config, не перезаписывать рабочую установку; сверять SHA. На данном ПК все scopes policy Undefined, effective Restricted; после проверки hash оператор снял Zone.Identifier только с рабочей копии, запускал дочерний PowerShell с временным RemoteSigned, без изменения persistent policy. Не отключать политики организации. Приёмка R2 5/5, подробности в [пакетном аудите](../../docs/operations/packet-security-audit.md). Негативные тесты дали exit1 и ожидаемые ошибки. Сохранены локальные stdout/stderr/results.json; original captures/config/script unchanged. Повторять при смене кода или окружения. Режим Analyze всегда требует ручной оценки; не присваивать PASS безопасности по exit0.
+
+## Последующее применение
+
+C/D/E/F1/F2, crash, reboot и extended acceptance: 8 Analyze захватов, 39768 records, 29355 TX, integrity/exit0; все EPB direction unavailable, direct WAN IPv4/DNS53=0, TXReview0. F1 функционально прерван, F2 PASS. Исходный P1/config сохранены, локальные копии и config для Analyze использованы отдельно. Полные счётчики и SHA: [итоговая приёмка](../../docs/operations/permanent-acceptance.md). Не расширять вывод на неподдерживаемые форматы и независимый wire traffic.
