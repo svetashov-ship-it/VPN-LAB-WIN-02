@@ -31,7 +31,7 @@ Pktmon 10.0.26100.3624, SHA256 F444C0ABEF0F154460ED004444CBCD1C91235FDF398D67812
 | 02-vpn-without-killswitch/20261201-173552/happ-baseline.pcapng | 117868 | 75B73CC9F86AB0393F0887BC9BA3348648A441F5E7E7F50B67CE94E59EBDB86E |
 | 02-vpn-without-killswitch/20261201-173552/happ-baseline.txt | 960048 | 679064567FA106663103DBB53630E737580A9D4C6962EC5F3101FEEC32F41F8F |
 
-PCAPNG SHA256 и размер повторно проверены v0.1/v0.2 и offload diagnostics (B). ETL и TXT хеши зафиксированы при экспорте, не перепроверялись отдельным анализатором. Защита ACL пока не проверена.
+PCAPNG SHA256 и размер повторно проверены v0.1/v0.2 и offload diagnostics (B). ETL и TXT хеши зафиксированы при экспорте, не перепроверялись отдельным анализатором. На момент A/B защита ACL ещё не проверена; позже [ACL Hardening закрыт](acl-hardening.md).
 
 ## A и B: контрольные результаты
 
@@ -86,7 +86,7 @@ B после целевой диагностики: 389 = 260 + 121 + 8. Эта 
 - Регрессия: A 411, 211 TX, LAN145, external66/DNS17, контрольные TX/RX как в таблице; B 948, 389 TX, LAN260, normal VPN121, LSO candidates8 все VPN, unresolved TX0. Сохранить прежние файлы и хеши. Не выводить payload, DNS names, MAC или реальные идентификаторы в публичную документацию.
 - Сопоставлять MAC direction с доступными метаданными Pktmon и учитывать отсутствие доказательства абсолютного покрытия (другие NIC, MAC, аппаратные пути). Проверить синтаксис и результаты на реальном Windows PowerShell 5.1. Оригинальный v0.3 прошёл регрессию A/B; полноценное покрытие новых форматов и внешнее наблюдение не подтверждены. Портируемый v0.3-P1 принят на A/B и трёх отрицательных тестах (см. раздел приёмки ниже); синтетические adversarial tests не проведены.
 
-## Следующий этап C–F
+## Исторический план C–F (выполнен)
 
 1. Убедиться, что предыдущая задача SYSTEM закончена по правильному журналу, политика permissive, Pktmon stopped и фильтры отсутствуют; удалить только подтверждённо завершённую задачу (не активную). Обеспечить физический аварийный доступ. Использовать принятый v0.3-P1; регрессия A/B и режим Analyze A/B уже PASS. Перед новым опытом сверить hash установленного инструмента и параметры NIC.
 2. Активировать неизменную v1.4A-R2 с новой WFW backup, копией GroupPolicy, 10-min SYSTEM rollback и проверкой чистой/строгой политики. Не использовать v1.2/неисправленный preflight gpsvc. Сверить окно захвата и время rollback, оставлять запас. Не продолжать опыт после автоматического rollback, не отменять таймер.
@@ -115,4 +115,8 @@ SHA/size и count совпали: A 411, B 948; 158/296 truncated, 211/389 MAC_T
 | T04 missing file | 1 | PASS expected PathNotFound |
 | T05 invalid count 949 vs 948 | 1 | PASS expected Packet inventory mismatch |
 
-T01/T02: PCAPNG_ANALYSIS_COMPLETED=YES и SECURITY_CONCLUSION=MANUAL_REVIEW_REQUIRED, без regression PASS. A 411/211 TX/LAN145/WAN66/DNS17; B 948/389 TX/LAN260/VPN121+8/WAN0/DNS0. OtherDirection30/139, EPBUnavailable411/948, TXReview0/0. T03–T05 не выдали маркер успешного анализа. TESTS_TOTAL=5, TESTS_FAILED=0, EMPTY_STDERR_HANDLING=PASS, NUMERICAL_REGRESSION_A_B=PASS, NEGATIVE_TESTS=PASS, ANALYZER_ACCEPTANCE_TESTS_COMPLETED=YES. SHA исходных файлов и конфигурации неизменны, policy Restricted. Код P1 не менялся. Принят как инструмент ограниченного аудита C–F, не как доказательство полного сетевого покрытия. Не испытаны synthetic malformed/fragment edge cases, IPv6 LSO, и независимая физическая линия. Следующий шаг: read-only preflight C и проверка прежнего rollback, не постоянная активация.
+T01/T02: PCAPNG_ANALYSIS_COMPLETED=YES и SECURITY_CONCLUSION=MANUAL_REVIEW_REQUIRED, без regression PASS. A 411/211 TX/LAN145/WAN66/DNS17; B 948/389 TX/LAN260/VPN121+8/WAN0/DNS0. OtherDirection30/139, EPBUnavailable411/948, TXReview0/0. T03–T05 не выдали маркер успешного анализа. TESTS_TOTAL=5, TESTS_FAILED=0, EMPTY_STDERR_HANDLING=PASS, NUMERICAL_REGRESSION_A_B=PASS, NEGATIVE_TESTS=PASS, ANALYZER_ACCEPTANCE_TESTS_COMPLETED=YES. SHA исходных файлов и конфигурации неизменны, policy Restricted. Код P1 не менялся. Принят как инструмент ограниченного аудита C–F, не как доказательство полного сетевого покрытия. Не испытаны synthetic malformed/fragment edge cases, IPv6 LSO, и независимая физическая линия. Следующим шагом на тот момент был preflight C; результаты ниже.
+
+## Завершение C–F и итог строгих захватов (19:26–20:03)
+
+[Итоговая приёмка и ввод в эксплуатацию](permanent-acceptance.md) содержит полную таблицу восьми строгих захватов, SHA256 каждого PCAPNG и функциональные итоги. C/D/E/F2 PASS, F1 сохранён с незавершённой функциональной проверкой; 08 crash, 09 reboot, 10A расширенный аудит PASS. 39768 записей, 29355 TX, WAN IPv4/WAN DNS53/LAN DNS53/IPv6 TX=0, LAN26171, normal VPN3078, LSO candidates95, ARP11. Ни одна запись не требует TX review по декодеру. EPB direction недоступно во всех этих записях. P1 успешно использован в Analyze на всех восьми захватах, но без независимого wire capture. Постоянная установка 10B PASS; текущая политика не permissive. A/B и исторический план выше сохранены для воспроизводимости, не инструкция к повторной активации.
