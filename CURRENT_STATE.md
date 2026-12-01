@@ -1,6 +1,6 @@
-# CURRENT_STATE — 2026-12-01, после 16:44 (+02:00)
+# CURRENT_STATE — 2026-12-01, 17:17:40 (+02:00)
 
-**Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Последняя попытка с ошибкой произошла в старом скрипте v1.2 до модификаций. Новый блок 07-GPO-TRIAL-V14A передан пользователю, его вывод ещё не получен. Не предполагать, что он выполнен.
+**Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Текущий Firewall permissive (исходящий Allow); комплексная приёмка не завершена.
 
 ## Подтверждённое окружение
 
@@ -18,12 +18,12 @@
 | Сетевой профиль | Public для Ethernet и TUN при аудите |
 | RDP | TCP/UDP 3389, NLA включена, клиент из той же LAN |
 | Принтеры | Две Kyocera через Remote Desktop Easy Print; прямые IP не установлены |
-| Службы | BFE, MpsSvc, gpsvc, Schedule работают; HappService Auto, запущена |
+| Службы | BFE, MpsSvc, Schedule Running при активации; gpsvc Automatic с RPC trigger, gpupdate exit 0. Постоянное Running для gpsvc не требуется. HappService ранее Auto/Running |
 | Исполняемый файл Xray | C:\Program Files\FlyFrogLLC\Happ\core\xray.exe |
 | VPN endpoint | фиксированный IPv4, TCP 443, тот же наблюдаемый egress; адрес не публикуется |
 | Активный тестовый профиль | BG-HOME-LAB-FULL-TUN-v1.4A, импортированный JSON |
 | Последний подтверждённый Firewall | Domain/Private/Public Enabled=True, Inbound=Block, Outbound=Allow, local rule merge=True; GPO firewall rules=0 после отката |
-| Старая rollback task | удалена 16:40:27, повторная попытка удаления 16:41:01 закономерно не нашла задачу |
+| Rollback task | первая удалена 16:40:27; вторая завершена Ready, LastRunTime 17:14:13, LastTaskResult 0, NextRunTime отсутствует, missed 0; остаётся зарегистрированной на 17:17:40 |
 
 Локальные адреса, имя ПК и WAN-IP намеренно исключены из публичной версии. Их фактические значения доступны в первоначальных отчётах на стенде и в исходном чате. Адрес 172.19.0.2 является наблюдаемым DNS TUN, не внешним DNS.
 
@@ -43,7 +43,12 @@
 | 07 HAPP-PROFILE-AUDIT | аудит выполнен; runtime JSON через аргументы процесса не найден |
 | 07 JSON-BASELINE v1.4A | PASS без строгого Firewall |
 | 07 TRIAL-RESET | PASS, повторный запуск обнаружил уже удалённую задачу |
-| 07 GPO-TRIAL-V14A | PENDING: новый скрипт передан, не испытан |
+| 07 GPO-TRIAL-V14A | ABORTED 16:51:05: gpsvc не Running; до изменений |
+| 07 GPSVC-PREFLIGHT | PASS 17:01:21–24: Automatic/RPC trigger, gpupdate exit 0, events 8004/5016 |
+| 07 GPO-TRIAL-V14A-R2 | PASS 17:04:01: 9 GPO rules, all profiles Block/merge False, unexpected allows 0, VPN/RDP PASS |
+| 07 LEAK-TEST-R2 | PASS 17:05:13 / 17:05:35 / 17:06:09: ON/OFF/ON, Xray PID 11124 → absent → 8336, HTTPS 200/000/200, LAN gateway and RDP PASS |
+| 07 ROLLBACK-VERIFY-R2 | PASS 17:17:40: SYSTEM rollback, exit 0, KS rules 0 in both stores |
+| 07 EXTENDED-ACCEPTANCE | PENDING: independent capture, DNS/UDP/IPv6 and LAN services |
 | 08 CRASH-TEST | PENDING |
 | 09 REBOOT-TEST | PENDING |
 | 10 DOCUMENTATION | первый публичный срез, не финальная приёмка |
@@ -53,8 +58,8 @@
 - При строгой политике v1.3 после первоначальной работы Xray перестал устанавливать новые соединения; прямые UDP/53 к 8.8.8.8 обнаружены в DROP-журнале. Не доказано, что именно это единственная причина.
 - В исследованном новом JSON orbita-blg было явное правило Google DNS DIRECT; в v1.4A изменено на PROXY. Нельзя считать старый BG-HOME-PILOT идентичным этому JSON.
 - Happ обновился и профиль изменился одновременно; сравнение v1.3/v1.4A не изолирует влияние версии приложения.
-- Use DNS from JSON=Off в контрольном эксперименте A. Если неудача, исследовать runtime DNS и отдельно испытать B, не меняя несколько параметров одновременно.
+- Use DNS from JSON=Off в успешном контрольном эксперименте A. B пока не нужен; исследовать отдельно только при воспроизводимом сбое.
 - Geo files damaged or missing в RU SMART BG HOME; профиль v1.4A не содержит явных geoip/geosite ссылок. Не исправлять чужой профиль во время опыта.
 - Прямые принтеры, SMB, обнаружение, новый RDP-сеанс, DHCP renew, UDP, IPv6, аварийный выход, перезагрузка ещё не приняты. Приёмка только после проверки всех критических требований.
 
-Следующий шаг — [контролируемый тест](docs/operations/acceptance.md) актуального кандидата на том же профиле. Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
+Следующий шаг — проверить/удалить только завершённую задачу второго опыта, затем [расширенная приёмка](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне. Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
