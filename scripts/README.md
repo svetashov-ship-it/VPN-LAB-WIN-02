@@ -32,7 +32,11 @@
 | 07-PCAPNG-ANALYZER-V02 | A/B, IPv4/IPv6 classes | PASS регрессии; 8 TX review |
 | 07-PCAPNG-OFFLOAD-DIAGNOSTICS | 8 IPv4 records | PASS: все 8 LSOv2 candidates к VPN |
 | 07-PCAPNG-ANALYZER-V03 | интеграция LSOv2 и регрессия | PASS A/B 17:47:50 |
-| 07-PCAPNG-ANALYZER-V03-PORTABLE | самостоятельный v0.3-P1 | SOURCE PUBLISHED, runtime validation PENDING |
+| 07-PCAPNG-ANALYZER-V03-PORTABLE | самостоятельный v0.3-P1 | PASS ограниченной приёмки |
+| 07-PCAPNG-DEPLOYMENT | install/hash/parser | PASS установки, запуск blocked Restricted |
+| 07-PCAPNG-PORTABLE-FIRST-RUN | RemoteSigned child regression | PASS |
+| 07-PCAPNG-ANALYZE-ACCEPTANCE | first wrapper | ABORTED null stderr after A |
+| 07-PCAPNG-ANALYZE-ACCEPTANCE-R2 | Analyze A/B + negatives | PASS 5/5 |
 | 07-PACKET-AUDIT-C-F | строгий захват и переходы | PENDING |
 
 Публичная портируемая редакция скриптов (если добавлена) — реконструкция логики с параметрами среды, не дословный оригинал и не проверена на Windows. Перед исполнением локально проверить PowerShell синтаксис, заполнить параметры вне Git, подтвердить резервные копии, RDP/физический доступ и действующий rollback. Любой запуск, изменяющий Firewall, остаётся экспериментом, не production. Зелёный END обозначает завершение блока, не PASS.
@@ -48,4 +52,4 @@
 
 ## Пакетный аудит
 
-Испытанные блоки Pktmon и анализаторов v0.1/v0.2/offload diagnostics находятся в исходном чате; публичные исходники исторических capture/v0.1/v0.2/offload блоков пока не перенесены. [Спецификация и регрессионные результаты](../docs/operations/packet-security-audit.md) фиксируют PASS оригинального v0.3. [Портируемый v0.3-P1](pcapng/README.md) опубликован как самостоятельный кандидат; Windows regression/Analyze ещё предстоят. Использовать текущие параметры NIC/endpoint локально, не переносить IP/MAC/host или raw evidence в Git. Отдельно проверять Pktmon Component ID при каждом захвате.
+Испытанные блоки Pktmon и анализаторов v0.1/v0.2/offload diagnostics находятся в исходном чате; публичные исходники исторических capture/v0.1/v0.2/offload блоков пока не перенесены. [Спецификация и регрессионные результаты](../docs/operations/packet-security-audit.md) фиксируют PASS оригинального v0.3. [Портируемый v0.3-P1](pcapng/README.md) опубликован и принят для ограниченного аудита (Windows regression/Analyze A/B + 3 negative tests PASS). Использовать текущие параметры NIC/endpoint локально, не переносить IP/MAC/host или raw evidence в Git. Отдельно проверять Pktmon Component ID при каждом захвате.

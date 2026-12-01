@@ -1,4 +1,4 @@
-# CURRENT_STATE — 2026-12-01, 17:47:50 (+02:00)
+# CURRENT_STATE — 2026-12-01, 18:06 (+02:00), приёмка анализатора (+02:00)
 
 **Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Последний подтверждённый Firewall permissive (исходящий Allow), Happ ON, Pktmon остановлен после B. Пакетный аудит A/B пройден в ограниченном сценарии; все 8 записей с нулевым IPv4 Total Length имеют признаки LSOv2 и адрес VPN endpoint. Комплексная приёмка не завершена.
 
@@ -56,7 +56,11 @@
 | 07B PCAPNG-ANALYZER-V02 | PASS регрессии A/B 17:38:34; B: 8 INVALID-IPV4 требовали проверки |
 | 07B PCAPNG-OFFLOAD-DIAGNOSTICS | PASS 17:40:26: 8/8 LSOv2 candidates → VPN endpoint, review 0 |
 | 07B PCAPNG-ANALYZER-V03 | PASS 17:47:50: 1359 records, 8 LSO candidates, A/B regression failures 0; EPB direction unavailable for all records |
-| 07B PCAPNG-ANALYZER-V03-PORTABLE | SOURCE PUBLISHED; regression on Windows and Analyze mode PENDING |
+| 07B PCAPNG-ANALYZER-V03-PORTABLE | PASS ограниченной приёмки: deployment/syntax, regression A/B, Analyze A/B, 3 отрицательных теста |
+| 07B PCAPNG-DEPLOYMENT | PASS установки 17:59:55; запуск заблокирован Restricted, не повторять установку |
+| 07B PCAPNG-PORTABLE-FIRST-RUN | PASS 18:01:01: RemoteSigned child, exit0, Restricted unchanged |
+| 07B PCAPNG-ANALYZE-ACCEPTANCE | ABORTED 18:04:05: null stderr wrapper after successful A |
+| 07B PCAPNG-ANALYZE-ACCEPTANCE-R2 | PASS 18:05:37–18:06:02+: T01/T02 exit0 exact numerical regression; T03–T05 exit1 expected; 5/5 |
 | 07B PACKET AUDIT C–F | PENDING: строгая GPO, OFF, reconnect, transitions |
 | 07 EXTENDED-ACCEPTANCE | PARTIAL: A/B выполнены; активные IPv6/UDP/QUIC/DoT, независимый внешний захват и LAN services предстоят |
 | 08 CRASH-TEST | PENDING |
@@ -74,4 +78,4 @@
 
 Пакетные результаты: A 411 записей, 211 TX по MAC, 66 non-LAN IPv4 (включая 17 DNS/53), B 948 записей, 389 TX по MAC: 260 LAN, 121 обычная VPN-запись + 8 LSOv2-кандидатов к VPN endpoint = 129 записей VPN, без обнаруженного прямого внешнего или LAN DNS/53 и без TX IPv6. Это не число wire-пакетов и не доказательство отсутствия всех утечек. Подробности и SHA-256 — [пакетный аудит](docs/operations/packet-security-audit.md).
 
-Следующий шаг — проверить опубликованную портируемую редакцию v0.3-P1 на Windows (режим Regression A/B и режим Analyze на существующем B), затем проверить/удалить только завершённую задачу второго опыта и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
+Следующий шаг — проверить фактическое состояние Windows, завершённую задачу второго опыта и удалить только её после подтверждения журнала; анализатор v0.3-P1 принят для C–F (с ручной оценкой покрытия). Затем и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.

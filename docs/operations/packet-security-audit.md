@@ -1,6 +1,6 @@
 # Пакетный аудит безопасности A–F
 
-**Срез: 2026-12-01 17:47:50 (+02:00).** Стенд VPN-LAB-WIN-02, Happ 4.8.11.650, Xray 26.10.31, профиль BG-HOME-LAB-FULL-TUN-v1.4A. Базовый Kill Switch v1.4A-R2 (Local GPO, 9 правил) ранее прошёл ON/OFF/ON и автоматический откат, сейчас не активирован. Источники: терминальные отчёты пользователя из исходного чата; сырые файлы хранятся на стенде. Содержимое PCAPNG здесь не публикуется и не было независимо прочитано автором репозитория.
+**Срез: 2026-12-01 18:06 (+02:00).** Стенд VPN-LAB-WIN-02, Happ 4.8.11.650, Xray 26.10.31, профиль BG-HOME-LAB-FULL-TUN-v1.4A. Базовый Kill Switch v1.4A-R2 (Local GPO, 9 правил) ранее прошёл ON/OFF/ON и автоматический откат, сейчас не активирован. Источники: терминальные отчёты пользователя из исходного чата; сырые файлы хранятся на стенде. Содержимое PCAPNG здесь не публикуется и не было независимо прочитано автором репозитория.
 
 ## Методика и состояние
 
@@ -84,11 +84,11 @@ B после целевой диагностики: 389 = 260 + 121 + 8. Эта 
 - Не терять malformed/unsupported/unknown direction записи. Отдельные счётчики и объяснение причины; не объявлять zero leaks при unresolved TX или unknown direction, который может оказаться TX.
 - Для IPv4 Total Length0 признавать LSOv2 candidate только при исходящем Ethernet, version4, IHL/THL валидны в пределах caplen, TCP6, no MF/offset, без SYN/RST/URG, исходная длина больше заголовков; дополнительно проверить MTU, настройки LSO и локальный source IP. Классифицировать назначение (включая non-LAN или LAN DNS) независимо от кандидата; не считать весь offload разрешённым. Отдельно учитывать LSOv2 records, не подменять wire count. Фрагменты без портов требуют review.
 - Регрессия: A 411, 211 TX, LAN145, external66/DNS17, контрольные TX/RX как в таблице; B 948, 389 TX, LAN260, normal VPN121, LSO candidates8 все VPN, unresolved TX0. Сохранить прежние файлы и хеши. Не выводить payload, DNS names, MAC или реальные идентификаторы в публичную документацию.
-- Сопоставлять MAC direction с доступными метаданными Pktmon и учитывать отсутствие доказательства абсолютного покрытия (другие NIC, MAC, аппаратные пути). Проверить синтаксис и результаты на реальном Windows PowerShell 5.1. Оригинальный v0.3 прошёл регрессию A/B; полноценное покрытие новых форматов и внешнее наблюдение не подтверждены. Портируемый v0.3-P1 ещё не испытан.
+- Сопоставлять MAC direction с доступными метаданными Pktmon и учитывать отсутствие доказательства абсолютного покрытия (другие NIC, MAC, аппаратные пути). Проверить синтаксис и результаты на реальном Windows PowerShell 5.1. Оригинальный v0.3 прошёл регрессию A/B; полноценное покрытие новых форматов и внешнее наблюдение не подтверждены. Портируемый v0.3-P1 принят на A/B и трёх отрицательных тестах (см. раздел приёмки ниже); синтетические adversarial tests не проведены.
 
 ## Следующий этап C–F
 
-1. Убедиться, что предыдущая задача SYSTEM закончена по правильному журналу, политика permissive, Pktmon stopped и фильтры отсутствуют; удалить только подтверждённо завершённую задачу (не активную). Обеспечить физический аварийный доступ. Провести регрессию портируемого v0.3-P1 на A/B и режим Analyze на B.
+1. Убедиться, что предыдущая задача SYSTEM закончена по правильному журналу, политика permissive, Pktmon stopped и фильтры отсутствуют; удалить только подтверждённо завершённую задачу (не активную). Обеспечить физический аварийный доступ. Использовать принятый v0.3-P1; регрессия A/B и режим Analyze A/B уже PASS. Перед новым опытом сверить hash установленного инструмента и параметры NIC.
 2. Активировать неизменную v1.4A-R2 с новой WFW backup, копией GroupPolicy, 10-min SYSTEM rollback и проверкой чистой/строгой политики. Не использовать v1.2/неисправленный preflight gpsvc. Сверить окно захвата и время rollback, оставлять запас. Не продолжать опыт после автоматического rollback, не отменять таймер.
 3. C: Happ ON, strict GPO: воспроизвести контрольные HTTPS/DNS/ICMP и отдельную намеренную LAN DNS пробу. Сохранить захват и terminal report; проверить expected egress, политика до/после, PID/socket, endpoint и отсутствие direct WAN/DNS. D: Happ OFF — те же безопасные пробы, LAN/RDP должны работать, прямые WAN и LAN DNS/53 не должны выйти; подтвердить TUN absent, Xray absent. E: повторный ON — те же тесты, новые PID/сокеты, только VPN endpoint. F: непрерывный захват в коротком контролируемом окне вокруг переходов, с временными отметками проб и состояния; не менять настройки во время измерения.
 4. Дополнить UDP/QUIC/DoT/DoH контролями, IPv6 при наличии реального маршрута и положительного контроля, дополнительными целевыми адресами; при отсутствии IPv6 маршрута обозначать NOT TESTED, не PASS. Проверять LAN услуги отдельно, включая новый RDP без закрытия единственной сессии, SMB/печать/DHCP. Согласовать локальные исключения при необходимости, не разрешать прямой WAN.
@@ -100,3 +100,19 @@ B после целевой диагностики: 389 = 260 + 121 + 8. Эта 
 ## Приёмка оригинального v0.3 — 17:47:50
 
 SHA/size и count совпали: A 411, B 948; 158/296 truncated, 211/389 MAC_TX = effective TX, A LAN145/WAN66/DNS17, B LAN260/VPN normal121/LSO8/WAN0/DNS0. Все четыре контрольных потока A и отсутствие этих потоков в B воспроизведены. Review0, DirectionConflicts0, UnknownDirection0 по логике скрипта. REGRESSION_FAILURES=0, CAPTURE_A_REGRESSION=PASS, CAPTURE_B_REGRESSION=PASS, PCAPNG_ANALYZER_V03=PASS. EPB direction UNAVAILABLE для всех 1359 записей (A OTHER30, TX211, RX170; B OTHER139, TX389, RX420). Нулевые конфликты не доказывают согласие двух источников. OTHER не равно доказанному RX; отсутствие TX по известному MAC не исключает другие MAC/интерфейсы. Оригинальный v0.3 не принимал произвольные захваты. Портируемый v0.3-P1 адаптирован из этого блока, режимы Regression/Analyze; публикация не означает его приёмку. См. [инструкцию](../../scripts/pcapng/README.md).
+
+## Приёмка P1 — 17:59:55–18:06
+
+Инструмент опубликован в a7481430274ce1ee7de3503f1d6c62542fccdc7e, script Git blob 5f688f3b5d014b95a6984ae35c7620d98d3c5a21, SHA256 C167A4629090F7B081DAA9349045DF709E72A2FC6AD2F56A9D1D21CCCB3B090E (37131 bytes). Example JSON blob 278c118f1533776d714d5bf0217e14116a3cbf0a, SHA256 8DC527AF43D165C6A9CEBA6FB2EE7A0D4BA20E427F86B7AD73B572D22B9DDC8F (544 bytes). Файлы установлены под %ProgramData%/VPN-LAB-WIN-02/tools/pcapng-v0.3-P1; parser errors0. Скачанная рабочая копия имела Zone.Identifier 54 bytes; после сверки хеша снята метка только с установленного скрипта. Дочерний процесс RemoteSigned, родитель Restricted, все пять scopes Undefined до/после; постоянной смены policy не было. Первый deployment запуск заблокирован, FIRST-RUN 18:01 PASS exit0, A/B regression failures0.
+
+Первый ANALYZE-ACCEPTANCE 18:04 завершился после корректного анализа A из-за null stderr при вызове Trim во вспомогательном скрипте, не в анализаторе. R2 использовал File.ReadAllText и IsNullOrWhiteSpace, добавил численные asserts. R2 evidence: security-audit/03-analyzer-acceptance/20261201-180538-R2/ (T01–T05 stdout/stderr, local test configs and results.json; не публиковать raw). Запуск 18:05:37, T05 начат 18:06:02, точное время окончания не напечатано.
+
+| Test | Exit | Result |
+|---|---:|---|
+| T01 Analyze A | 0 | PASS exact summary/review counters, stderr empty |
+| T02 Analyze B | 0 | PASS exact summary/review counters, stderr empty |
+| T03 invalid SHA256 | 1 | PASS expected Evidence integrity mismatch |
+| T04 missing file | 1 | PASS expected PathNotFound |
+| T05 invalid count 949 vs 948 | 1 | PASS expected Packet inventory mismatch |
+
+T01/T02: PCAPNG_ANALYSIS_COMPLETED=YES и SECURITY_CONCLUSION=MANUAL_REVIEW_REQUIRED, без regression PASS. A 411/211 TX/LAN145/WAN66/DNS17; B 948/389 TX/LAN260/VPN121+8/WAN0/DNS0. OtherDirection30/139, EPBUnavailable411/948, TXReview0/0. T03–T05 не выдали маркер успешного анализа. TESTS_TOTAL=5, TESTS_FAILED=0, EMPTY_STDERR_HANDLING=PASS, NUMERICAL_REGRESSION_A_B=PASS, NEGATIVE_TESTS=PASS, ANALYZER_ACCEPTANCE_TESTS_COMPLETED=YES. SHA исходных файлов и конфигурации неизменны, policy Restricted. Код P1 не менялся. Принят как инструмент ограниченного аудита C–F, не как доказательство полного сетевого покрытия. Не испытаны synthetic malformed/fragment edge cases, IPv6 LSO, и независимая физическая линия. Следующий шаг: read-only preflight C и проверка прежнего rollback, не постоянная активация.
