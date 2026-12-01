@@ -21,3 +21,6 @@ gpo-tests/
 gpo-trials/
 config/*.json
 !config/*.example.json
+
+# Local packet audit including decoded text and reports
+security-audit/

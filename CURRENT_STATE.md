@@ -1,6 +1,6 @@
-# CURRENT_STATE — 2026-12-01, 17:17:40 (+02:00)
+# CURRENT_STATE — 2026-12-01, 17:40:26 (+02:00)
 
-**Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Текущий Firewall permissive (исходящий Allow); комплексная приёмка не завершена.
+**Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Последний подтверждённый Firewall permissive (исходящий Allow), Happ ON, Pktmon остановлен после B. Пакетный аудит A/B пройден в ограниченном сценарии; все 8 записей с нулевым IPv4 Total Length имеют признаки LSOv2 и адрес VPN endpoint. Комплексная приёмка не завершена.
 
 ## Подтверждённое окружение
 
@@ -12,7 +12,8 @@
 | Xray | 26.10.31, a4a3dff, go1.27.3 windows/amd64 |
 | Xray SHA256 | D5B558191CCCB1E92A5772B68B8CAB67717B26F634B0F15153215F65AE982A7E (не изменился после обновления Happ) |
 | Happ SHA256 | BA997D6B358ECC18DBC911C9053DC32818AC1E4467222ADF8B9360A39AF52347 |
-| TUN | happ-xray, ifIndex 47, Xray TUN, IPv4 172.19.0.1/30, DNS 172.19.0.2 |
+| TUN | happ-xray, ifIndex 47 при preflight, Xray TUN, IPv4 172.19.0.1/30, DNS 172.19.0.2; Pktmon component 1 → 124 после переподключения |
+| Pktmon | 10.0.26100.3624, подпись Valid, Intel I226-V component 109 (проверен в A/B), ifIndex 18; LSOv2 IPv4/IPv6 enabled, MTU 1500 |
 | Физическая сеть | Ethernet 3, ifIndex 18, Intel I226-V, DHCP, IPv4 /24; Wi-Fi 2 отключён |
 | DNS физической сети | LAN gateway; DHCP lease 30 минут на момент проверки |
 | Сетевой профиль | Public для Ethernet и TUN при аудите |
@@ -23,7 +24,7 @@
 | VPN endpoint | фиксированный IPv4, TCP 443, тот же наблюдаемый egress; адрес не публикуется |
 | Активный тестовый профиль | BG-HOME-LAB-FULL-TUN-v1.4A, импортированный JSON |
 | Последний подтверждённый Firewall | Domain/Private/Public Enabled=True, Inbound=Block, Outbound=Allow, local rule merge=True; GPO firewall rules=0 после отката |
-| Rollback task | первая удалена 16:40:27; вторая завершена Ready, LastRunTime 17:14:13, LastTaskResult 0, NextRunTime отсутствует, missed 0; остаётся зарегистрированной на 17:17:40 |
+| Rollback task | первая удалена 16:40:27; вторая завершена Ready, LastRunTime 17:14:13, LastTaskResult 0, NextRunTime отсутствует, missed 0; остаётся зарегистрированной при preflight 17:26:28; A/B не изменяли задачу |
 
 Локальные адреса, имя ПК и WAN-IP намеренно исключены из публичной версии. Их фактические значения доступны в первоначальных отчётах на стенде и в исходном чате. Адрес 172.19.0.2 является наблюдаемым DNS TUN, не внешним DNS.
 
@@ -48,7 +49,15 @@
 | 07 GPO-TRIAL-V14A-R2 | PASS 17:04:01: 9 GPO rules, all profiles Block/merge False, unexpected allows 0, VPN/RDP PASS |
 | 07 LEAK-TEST-R2 | PASS 17:05:13 / 17:05:35 / 17:06:09: ON/OFF/ON, Xray PID 11124 → absent → 8336, HTTPS 200/000/200, LAN gateway and RDP PASS |
 | 07 ROLLBACK-VERIFY-R2 | PASS 17:17:40: SYSTEM rollback, exit 0, KS rules 0 in both stores |
-| 07 EXTENDED-ACCEPTANCE | PENDING: independent capture, DNS/UDP/IPv6 and LAN services |
+| 07B PKTMON-PREFLIGHT | PASS 17:26:28 |
+| 07B CAPTURE-POSITIVE-CONTROL | ABORTED 17:30:44 (TUN Up); затем READY 17:31:15 и PASS 17:32:05–12 |
+| 07B PCAPNG-ANALYZER-V01 | PASS 17:34:08, 411/411, четыре контрольных внешних потока и ICMP подтверждены |
+| 07B CAPTURE-HAPP-BASELINE | PASS захвата 17:35:49–17:36:07, 948 записей |
+| 07B PCAPNG-ANALYZER-V02 | PASS регрессии A/B 17:38:34; B: 8 INVALID-IPV4 требовали проверки |
+| 07B PCAPNG-OFFLOAD-DIAGNOSTICS | PASS 17:40:26: 8/8 LSOv2 candidates → VPN endpoint, review 0 |
+| 07B PCAPNG-ANALYZER-V03 | PENDING: интеграция LSOv2 и регрессия A/B |
+| 07B PACKET AUDIT C–F | PENDING: строгая GPO, OFF, reconnect, transitions |
+| 07 EXTENDED-ACCEPTANCE | PARTIAL: A/B выполнены; активные IPv6/UDP/QUIC/DoT, независимый внешний захват и LAN services предстоят |
 | 08 CRASH-TEST | PENDING |
 | 09 REBOOT-TEST | PENDING |
 | 10 DOCUMENTATION | первый публичный срез, не финальная приёмка |
@@ -58,8 +67,10 @@
 - При строгой политике v1.3 после первоначальной работы Xray перестал устанавливать новые соединения; прямые UDP/53 к 8.8.8.8 обнаружены в DROP-журнале. Не доказано, что именно это единственная причина.
 - В исследованном новом JSON orbita-blg было явное правило Google DNS DIRECT; в v1.4A изменено на PROXY. Нельзя считать старый BG-HOME-PILOT идентичным этому JSON.
 - Happ обновился и профиль изменился одновременно; сравнение v1.3/v1.4A не изолирует влияние версии приложения.
-- Use DNS from JSON=Off в успешном контрольном эксперименте A. B пока не нужен; исследовать отдельно только при воспроизводимом сбое.
+- Use DNS from JSON=Off в успешном профиле v1.4A. Альтернативный DNS-вариант (Use DNS from JSON=On) пока не нужен; не путать его с пакетным экспериментом B (Happ ON, GPO OFF).
 - Geo files damaged or missing в RU SMART BG HOME; профиль v1.4A не содержит явных geoip/geosite ссылок. Не исправлять чужой профиль во время опыта.
 - Прямые принтеры, SMB, обнаружение, новый RDP-сеанс, DHCP renew, UDP, IPv6, аварийный выход, перезагрузка ещё не приняты. Приёмка только после проверки всех критических требований.
 
-Следующий шаг — проверить/удалить только завершённую задачу второго опыта, затем [расширенная приёмка](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне. Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
+Пакетные результаты: A 411 записей, 211 TX по MAC, 66 non-LAN IPv4 (включая 17 DNS/53), B 948 записей, 389 TX по MAC: 260 LAN, 121 обычная VPN-запись + 8 LSOv2-кандидатов к VPN endpoint = 129 записей VPN, без обнаруженного прямого внешнего или LAN DNS/53 и без TX IPv6. Это не число wire-пакетов и не доказательство отсутствия всех утечек. Подробности и SHA-256 — [пакетный аудит](docs/operations/packet-security-audit.md).
+
+Следующий шаг — анализатор v0.3 и регрессия A/B, затем проверить/удалить только завершённую задачу второго опыта и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.

@@ -24,6 +24,15 @@
 | 07-GPO-TRIAL-V14A-R2 | исправленный второй строгий опыт | PASS |
 | 07-LEAK-TEST-R2 | ON/OFF/ON | PASS ограниченного сценария |
 | 07-ROLLBACK-VERIFY-R2 | второй откат | PASS после таймера |
+| 07-PKTMON-PREFLIGHT | Pktmon, NIC mapping, capture availability | PASS |
+| 07-CAPTURE-POSITIVE-CONTROL | A, direct HTTPS/DNS/ICMP | ABORTED TUN Up; повтор PASS |
+| 07-POSITIVE-CONTROL-READY | TUN OFF/Xray absent | PASS |
+| 07-PCAPNG-ANALYZER-V01 | integrity + IPv4 control flows | PASS |
+| 07-CAPTURE-HAPP-BASELINE | B, Happ ON / KS OFF | PASS захвата |
+| 07-PCAPNG-ANALYZER-V02 | A/B, IPv4/IPv6 classes | PASS регрессии; 8 TX review |
+| 07-PCAPNG-OFFLOAD-DIAGNOSTICS | 8 IPv4 records | PASS: все 8 LSOv2 candidates к VPN |
+| 07-PCAPNG-ANALYZER-V03 | интеграция LSOv2 и регрессия | PENDING |
+| 07-PACKET-AUDIT-C-F | строгий захват и переходы | PENDING |
 
 Публичная портируемая редакция скриптов (если добавлена) — реконструкция логики с параметрами среды, не дословный оригинал и не проверена на Windows. Перед исполнением локально проверить PowerShell синтаксис, заполнить параметры вне Git, подтвердить резервные копии, RDP/физический доступ и действующий rollback. Любой запуск, изменяющий Firewall, остаётся экспериментом, не production. Зелёный END обозначает завершение блока, не PASS.
 
@@ -35,3 +44,7 @@
 - [settings.example.json](settings.example.json) — документационные IP и выключенное разрешение на запуск. Скопировать локально в settings.local.json, указать реальные параметры (из исходного чата/на ПК), проверить ACL. AuthorizeTemporaryTrial=true устанавливать только для согласованного эксперимента. Не коммитить локальный файл.
 
 Скрипты предназначены для Windows PowerShell 5.1 от администратора на VPN-LAB-WIN-02. В публичной копии изменены загрузка параметров, вывод и часть защитных проверок; это не дословные испытанные версии. В частности, проверка профиля Happ остаётся ручной, LAN CIDR и IP должны быть проверены оператором, а отсутствие неожиданного WFP разрешения не гарантировано. Код не исполнялся в этой сессии, синтаксис не проверялся реальным PowerShell. Не подменять им автоматически испытанный оригинальный блок 07-GPO-TRIAL-V14A-R2 из чата. При неудаче не расширять Firewall произвольными allow.
+
+## Пакетный аудит
+
+Испытанные блоки Pktmon и анализаторов v0.1/v0.2/offload diagnostics находятся в исходном чате; публичные исходники этих новых блоков пока не перенесены. [Спецификация и регрессионные результаты](../docs/operations/packet-security-audit.md) позволяют подготовить v0.3, но не считать её уже реализованной. Использовать текущие параметры NIC/endpoint локально, не переносить IP/MAC/host или raw evidence в Git. Отдельно проверять Pktmon Component ID при каждом захвате.
