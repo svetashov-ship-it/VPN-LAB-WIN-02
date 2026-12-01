@@ -1,6 +1,6 @@
 # START HERE — перед продолжением работы
 
-Обязательный порядок чтения: [CURRENT_STATE](CURRENT_STATE.md), [архитектура](docs/architecture.md), [хронология](docs/history/2026-12-01.md), [восстановление](docs/operations/recovery.md), [приёмка](docs/operations/acceptance.md), [пакетный аудит A–F](docs/operations/packet-security-audit.md), [безопасность](docs/security.md), [скрипты](scripts/README.md).
+Обязательный порядок чтения: [CURRENT_STATE](CURRENT_STATE.md), [итоговая приёмка](docs/operations/permanent-acceptance.md), [архитектура](docs/architecture.md), [хронология](docs/history/2026-12-01.md), [восстановление](docs/operations/recovery.md), [приёмка](docs/operations/acceptance.md), [пакетный аудит A–F](docs/operations/packet-security-audit.md), [безопасность](docs/security.md), [скрипты](scripts/README.md).
 
 ## Задача нового инженера/чата
 
