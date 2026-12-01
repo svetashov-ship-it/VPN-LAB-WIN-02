@@ -1,4 +1,4 @@
-# CURRENT_STATE — 2026-12-01, 17:40:26 (+02:00)
+# CURRENT_STATE — 2026-12-01, 17:47:50 (+02:00)
 
 **Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Последний подтверждённый Firewall permissive (исходящий Allow), Happ ON, Pktmon остановлен после B. Пакетный аудит A/B пройден в ограниченном сценарии; все 8 записей с нулевым IPv4 Total Length имеют признаки LSOv2 и адрес VPN endpoint. Комплексная приёмка не завершена.
 
@@ -55,7 +55,8 @@
 | 07B CAPTURE-HAPP-BASELINE | PASS захвата 17:35:49–17:36:07, 948 записей |
 | 07B PCAPNG-ANALYZER-V02 | PASS регрессии A/B 17:38:34; B: 8 INVALID-IPV4 требовали проверки |
 | 07B PCAPNG-OFFLOAD-DIAGNOSTICS | PASS 17:40:26: 8/8 LSOv2 candidates → VPN endpoint, review 0 |
-| 07B PCAPNG-ANALYZER-V03 | PENDING: интеграция LSOv2 и регрессия A/B |
+| 07B PCAPNG-ANALYZER-V03 | PASS 17:47:50: 1359 records, 8 LSO candidates, A/B regression failures 0; EPB direction unavailable for all records |
+| 07B PCAPNG-ANALYZER-V03-PORTABLE | SOURCE PUBLISHED; regression on Windows and Analyze mode PENDING |
 | 07B PACKET AUDIT C–F | PENDING: строгая GPO, OFF, reconnect, transitions |
 | 07 EXTENDED-ACCEPTANCE | PARTIAL: A/B выполнены; активные IPv6/UDP/QUIC/DoT, независимый внешний захват и LAN services предстоят |
 | 08 CRASH-TEST | PENDING |
@@ -73,4 +74,4 @@
 
 Пакетные результаты: A 411 записей, 211 TX по MAC, 66 non-LAN IPv4 (включая 17 DNS/53), B 948 записей, 389 TX по MAC: 260 LAN, 121 обычная VPN-запись + 8 LSOv2-кандидатов к VPN endpoint = 129 записей VPN, без обнаруженного прямого внешнего или LAN DNS/53 и без TX IPv6. Это не число wire-пакетов и не доказательство отсутствия всех утечек. Подробности и SHA-256 — [пакетный аудит](docs/operations/packet-security-audit.md).
 
-Следующий шаг — анализатор v0.3 и регрессия A/B, затем проверить/удалить только завершённую задачу второго опыта и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
+Следующий шаг — проверить опубликованную портируемую редакцию v0.3-P1 на Windows (режим Regression A/B и режим Analyze на существующем B), затем проверить/удалить только завершённую задачу второго опыта и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.

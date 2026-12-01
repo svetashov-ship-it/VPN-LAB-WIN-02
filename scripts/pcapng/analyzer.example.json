@@ -1,0 +1,18 @@
+{
+  "HostName": "REPLACE_LOCALLY",
+  "EthernetAlias": "Ethernet 3",
+  "LocalMAC": "00-00-00-00-00-00",
+  "LocalIPv4": "192.0.2.10",
+  "VpnEndpointIPv4": "198.51.100.10",
+  "LanPrefix": "192.0.2.",
+  "Mode": "Regression",
+  "Captures": [
+    {
+      "Name": "B-ANALYZE-EXAMPLE",
+      "Path": "C:\\ProgramData\\VPN-LAB-WIN-02\\security-audit\\02-vpn-without-killswitch\\20261201-173552\\happ-baseline.pcapng",
+      "Hash": "75B73CC9F86AB0393F0887BC9BA3348648A441F5E7E7F50B67CE94E59EBDB86E",
+      "Size": 117868,
+      "Count": 948
+    }
+  ]
+}
