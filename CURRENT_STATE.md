@@ -1,10 +1,10 @@
-# CURRENT_STATE — 2026-12-01, после ACL COMMIT (19:06–19:07, +02:00)
+# CURRENT_STATE — 2026-12-01, после PERMANENT-COMMIT (около 20:16, +02:00)
 
-**Статус: LAB / NOT ACCEPTED. Постоянный Kill Switch НЕ активирован по последним данным.** Базовый кандидат v1.4A-R2 прошёл активацию, ON/OFF/ON и автоматический откат. Последний подтверждённый Firewall permissive (исходящий Allow), Happ ON, Pktmon остановлен после B. Пакетный аудит A/B пройден в ограниченном сценарии; все 8 записей с нулевым IPv4 Total Length имеют признаки LSOv2 и адрес VPN endpoint. Комплексная приёмка не завершена.
+**ACTIVE / ACCEPTED FOR TESTED LAB SCOPE. Kill Switch v1.4A-R2 активирован постоянно.** Последний отчёт оператора: три профиля Block/merge False, девять GPO rules, unexpected enforced allows 0, VPN/RDP PASS; ON/OFF/ON smoke PASS, временный таймер удалён. Аварийная задача SYSTEM без расписания зарегистрирована, фактический запуск не испытан. См. [итоговую приёмку](docs/operations/permanent-acceptance.md).
 
 ## Решение о закрытии ACL Hardening
 
-**CLOSED — OBJECTIVE ACHIEVED, дополнительные проверки отложены.** Постоянная защита только рабочего каталога активна: 84/84 объектов, 33 каталога, 51 файл, два явных FullControl ACE SYSTEM/Administrators на защищённом корне, 83 наследующих потомка. Содержимое файлов, владельцы/группы и ProgramData сохранены. Автоматический откат реальных DACL от SYSTEM испытан PASS 84/84 в 19:03, затем COMMIT PASS. Новый временный таймер удалён, прежние завершённые ACL и GPO задачи сохранены. Последняя проверка 19:06–19:07: Firewall enabled/outbound Allow, Happ TUN Up, HappService и Schedule Running, существующий RDP established; полного повторного аудита правил после ACL не проводилось.
+**CLOSED — OBJECTIVE ACHIEVED, дополнительные проверки отложены.** Постоянная защита только рабочего каталога активна: 84/84 объектов, 33 каталога, 51 файл, два явных FullControl ACE SYSTEM/Administrators на защищённом корне, 83 наследующих потомка. Содержимое файлов, владельцы/группы и ProgramData сохранены. Автоматический откат реальных DACL от SYSTEM испытан PASS 84/84 в 19:03, затем COMMIT PASS. Новый временный таймер удалён, прежние завершённые ACL и GPO задачи сохранены. Историческая проверка после ACL 19:06–19:07: Firewall enabled/outbound Allow, Happ TUN Up, HappService и Schedule Running, существующий RDP established; полного повторного аудита правил после ACL не проводилось.
 
 Независимый raw ACE post-audit не получен; непривилегированный тест ABORTED (административный токен, EnableLUA=0); Restricted Token отменён. UAC не менять. Эти проверки не блокируют Kill Switch. Не расширять объём работ вне основной задачи. Подробности и ограничения: [ACL Hardening — итог и закрытие](docs/operations/acl-hardening.md).
 
@@ -29,8 +29,8 @@
 | Исполняемый файл Xray | C:\Program Files\FlyFrogLLC\Happ\core\xray.exe |
 | VPN endpoint | фиксированный IPv4, TCP 443, тот же наблюдаемый egress; адрес не публикуется |
 | Активный тестовый профиль | BG-HOME-LAB-FULL-TUN-v1.4A, импортированный JSON |
-| Последний подтверждённый Firewall | Domain/Private/Public Enabled=True, Inbound=Block, Outbound=Allow, local rule merge=True; GPO firewall rules=0 после отката |
-| Rollback task | первая удалена 16:40:27; вторая завершена Ready, LastRunTime 17:14:13, LastTaskResult 0, NextRunTime отсутствует, missed 0; остаётся зарегистрированной при preflight 17:26:28; A/B не изменяли задачу |
+| Последний подтверждённый Firewall | Domain/Private/Public Enabled=True, Inbound=Block, Outbound=Block, local rule merge=False, LogBlocked=True; 9 GPO rules, unexpected enforced allows=0 |
+| Rollback tasks | Последний trial rollback PASS 20:08:46; новый страховочный таймер удалён при COMMIT. VPNLAB-WIN02-GPO-EmergencyRollback Ready, SYSTEM, triggerless; BootProbe сохранён. Историческая ACL-задача отдельна. |
 
 Локальные адреса, имя ПК и WAN-IP намеренно исключены из публичной версии. Их фактические значения доступны в первоначальных отчётах на стенде и в исходном чате. Адрес 172.19.0.2 является наблюдаемым DNS TUN, не внешним DNS.
 
@@ -67,23 +67,24 @@
 | 07B PCAPNG-PORTABLE-FIRST-RUN | PASS 18:01:01: RemoteSigned child, exit0, Restricted unchanged |
 | 07B PCAPNG-ANALYZE-ACCEPTANCE | ABORTED 18:04:05: null stderr wrapper after successful A |
 | 07B PCAPNG-ANALYZE-ACCEPTANCE-R2 | PASS 18:05:37–18:06:02+: T01/T02 exit0 exact numerical regression; T03–T05 exit1 expected; 5/5 |
-| 07B PACKET AUDIT C–F | PENDING: строгая GPO, OFF, reconnect, transitions |
-| 07 EXTENDED-ACCEPTANCE | PARTIAL: A/B выполнены; активные IPv6/UDP/QUIC/DoT, независимый внешний захват и LAN services предстоят |
-| 08 CRASH-TEST | PENDING |
-| 09 REBOOT-TEST | PENDING |
-| 10 DOCUMENTATION | первый публичный срез, не финальная приёмка |
+| 07B PACKET AUDIT C–F | PASS: C/D/E/F2; F1 функционально прерван, захват принят ограниченно |
+| 08 CRASH-TEST | PASS: Xray terminated, 37 blocked HTTPS probes, manual recovery |
+| 09 REBOOT-TEST | PASS: SYSTEM startup probe, 6831 records, новый RDP |
+| 10A EXTENDED-ACCEPTANCE | PASS испытанных сценариев: DoH/TCP853/UDP443, SMB/печать оператор PASS |
+| 10 COMMIT-READY | PASS 20:10:47, последний rollback 20:08:46 |
+| 10B PERMANENT-COMMIT | PASS: запуск 20:15:03, 9 rules, ON/OFF/ON, timer removed, recovery registered |
 
-## Блокирующие вопросы
+## Исторические причины и остаточные риски
 
 - При строгой политике v1.3 после первоначальной работы Xray перестал устанавливать новые соединения; прямые UDP/53 к 8.8.8.8 обнаружены в DROP-журнале. Не доказано, что именно это единственная причина.
 - В исследованном новом JSON orbita-blg было явное правило Google DNS DIRECT; в v1.4A изменено на PROXY. Нельзя считать старый BG-HOME-PILOT идентичным этому JSON.
 - Happ обновился и профиль изменился одновременно; сравнение v1.3/v1.4A не изолирует влияние версии приложения.
 - Use DNS from JSON=Off в успешном профиле v1.4A. Альтернативный DNS-вариант (Use DNS from JSON=On) пока не нужен; не путать его с пакетным экспериментом B (Happ ON, GPO OFF).
 - Geo files damaged or missing в RU SMART BG HOME; профиль v1.4A не содержит явных geoip/geosite ссылок. Не исправлять чужой профиль во время опыта.
-- Прямые принтеры, SMB, обнаружение, новый RDP-сеанс, DHCP renew, UDP, IPv6, аварийный выход, перезагрузка ещё не приняты. Приёмка только после проверки всех критических требований.
+- SMB/печать подтверждены оператором, новый RDP и DHCP lease после reboot подтверждены. DHCP renew, discovery, настоящий QUIC, активный внешний IPv6 и независимый wire capture не испытаны. Не считать все устройства/режимы принятыми.
 
 Пакетные результаты: A 411 записей, 211 TX по MAC, 66 non-LAN IPv4 (включая 17 DNS/53), B 948 записей, 389 TX по MAC: 260 LAN, 121 обычная VPN-запись + 8 LSOv2-кандидатов к VPN endpoint = 129 записей VPN, без обнаруженного прямого внешнего или LAN DNS/53 и без TX IPv6. Это не число wire-пакетов и не доказательство отсутствия всех утечек. Подробности и SHA-256 — [пакетный аудит](docs/operations/packet-security-audit.md).
 
-Следующий шаг — проверить фактическое состояние Windows, завершённую задачу второго опыта и удалить только её после подтверждения журнала; анализатор v0.3-P1 принят для C–F (с ручной оценкой покрытия). Затем и провести [расширенную приёмку](docs/operations/acceptance.md) актуального кандидата на том же профиле в новом временном окне (C–F). Доказательства — хронология и локальные журналы; никаких заявлений о постоянной защите до их получения.
+Строгие C–F1/F2, 08/09/10A: 39768 записей, 29355 TX, LAN26171, VPN normal3078 + LSO95, ARP11, WAN IPv4/WAN DNS53/LAN DNS53/IPv6 TX 0. F1 сохранён как дополнительное доказательство с незавершённой функциональной проверкой. [Итог и SHA](docs/operations/permanent-acceptance.md). 
 
-**Приоритет продолжения:** эксперимент C, не дополнительные исследования ACL/UAC. Постоянный Kill Switch ещё не активирован; ACL Hardening не равнозначен сетевой защите.
+**Следующий шаг: эксплуатация.** Сверять факты read-only при обращениях; не повторять старые trial/commit, не изменять ACL/UAC без причины. При изменениях среды — целевой повтор приёмки с резервированием. Аварийное восстановление возвращает permissive, не является автоматическим watchdog. Резервные копии до/после установки и XML задач локально в permanent-commit; хеши в итоговой приёмке. Публичный переносимый установщик не испытан; исходные команды в чате.
