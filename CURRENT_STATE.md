@@ -4,7 +4,7 @@
 
 ## Решение о закрытии ACL Hardening
 
-**CLOSED — OBJECTIVE ACHIEVED, дополнительные проверки отложены.** Постоянная защита только рабочего каталога активна: 84/84 объектов, 33 каталога, 51 файл, два явных FullControl ACE SYSTEM/Administrators на защищённом корне, 83 наследующих потомка. Содержимое файлов, владельцы/группы и ProgramData сохранены. Автоматический откат реальных DACL от SYSTEM испытан PASS 84/84 в 19:03, затем COMMIT PASS. Новый временный таймер удалён, прежние завершённые ACL и GPO задачи сохранены. Историческая проверка после ACL 19:06–19:07: Firewall enabled/outbound Allow, Happ TUN Up, HappService и Schedule Running, существующий RDP established; полного повторного аудита правил после ACL не проводилось.
+**CLOSED — OBJECTIVE ACHIEVED, дополнительные проверки отложены.** Постоянная защита только рабочего каталога активна по отчёту ACL COMMIT: на тот момент 84/84 объектов, 33 каталога, 51 файл, два явных FullControl ACE SYSTEM/Administrators на защищённом корне, 83 наследующих потомка. Содержимое файлов, владельцы/группы и ProgramData сохранены. Автоматический откат реальных DACL от SYSTEM испытан PASS 84/84 в 19:03, затем COMMIT PASS. На момент ACL COMMIT новый ACL-таймер удалён, прежние завершённые ACL и GPO задачи сохранены; позднее GPO trial задачи заменялись и финальный таймер удалён. Историческая проверка после ACL 19:06–19:07: Firewall enabled/outbound Allow, Happ TUN Up, HappService и Schedule Running, существующий RDP established; полного повторного аудита ACL после роста дерева не проводилось.
 
 Независимый raw ACE post-audit не получен; непривилегированный тест ABORTED (административный токен, EnableLUA=0); Restricted Token отменён. UAC не менять. Эти проверки не блокируют Kill Switch. Не расширять объём работ вне основной задачи. Подробности и ограничения: [ACL Hardening — итог и закрытие](docs/operations/acl-hardening.md).
 
@@ -19,7 +19,7 @@
 | Xray SHA256 | D5B558191CCCB1E92A5772B68B8CAB67717B26F634B0F15153215F65AE982A7E (не изменился после обновления Happ) |
 | Happ SHA256 | BA997D6B358ECC18DBC911C9053DC32818AC1E4467222ADF8B9360A39AF52347 |
 | TUN | happ-xray, ifIndex 47 при preflight, Xray TUN, IPv4 172.19.0.1/30, DNS 172.19.0.2; Pktmon component 1 → 124 после переподключения |
-| Pktmon | 10.0.26100.3624, подпись Valid, Intel I226-V component 109 (проверен в A/B), ifIndex 18; LSOv2 IPv4/IPv6 enabled, MTU 1500 |
+| Pktmon | 10.0.26100.3624, подпись Valid, Intel I226-V component 109 (A/B), 78 (C–08), 57 после reboot, ifIndex 18; LSOv2 IPv4/IPv6 enabled, MTU 1500 |
 | Физическая сеть | Ethernet 3, ifIndex 18, Intel I226-V, DHCP, IPv4 /24; Wi-Fi 2 отключён |
 | DNS физической сети | LAN gateway; DHCP lease 30 минут на момент проверки |
 | Сетевой профиль | Public для Ethernet и TUN при аудите |
