@@ -37,9 +37,19 @@
 | 07-PCAPNG-PORTABLE-FIRST-RUN | RemoteSigned child regression | PASS |
 | 07-PCAPNG-ANALYZE-ACCEPTANCE | first wrapper | ABORTED null stderr after A |
 | 07-PCAPNG-ANALYZE-ACCEPTANCE-R2 | Analyze A/B + negatives | PASS 5/5 |
-| 07-PACKET-AUDIT-C-F | строгий захват и переходы | PENDING |
+| 07-EXPERIMENT-C-READY | preflight | PASS |
+| 07-EXPERIMENT-C-STRICT-CAPTURE | строгий захват ON | PASS |
+| 07-EXPERIMENT-D | OFF | PASS |
+| 07-EXPERIMENT-E-F | повтор ON и переходы | E PASS, F deferred |
+| 07-EXPERIMENT-F-TRANSITIONS | первый transition cycle | ABORTED: VPN readiness; ETL сохранён |
+| 07-EXPERIMENT-F-R2 | анализ F1, повтор F2 | PASS F2 |
+| 08-XRAY-CRASH-TEST | принудительное завершение Xray | PASS |
+| 09-REBOOT-TRIAL / VERIFY / ANALYZE | startup SYSTEM probe и capture | PASS после фактического reboot; первый VERIFY до trial не подтвердил новую загрузку |
+| 10-FINAL-ACCEPTANCE | расширенные сетевые пробы | PASS, оператор SMB/печать PASS |
+| 10-COMMIT-READY | baseline и последний rollback | PASS |
+| 10-PERMANENT-COMMIT | постоянная установка и recovery | PASS, временный таймер удалён |
 
-Публичная портируемая редакция скриптов (если добавлена) — реконструкция логики с параметрами среды, не дословный оригинал и не проверена на Windows. Перед исполнением локально проверить PowerShell синтаксис, заполнить параметры вне Git, подтвердить резервные копии, RDP/физический доступ и действующий rollback. Любой запуск, изменяющий Firewall, остаётся экспериментом, не production. Зелёный END обозначает завершение блока, не PASS.
+Публичная портируемая редакция скриптов (если добавлена) — реконструкция логики с параметрами среды, не дословный оригинал и не проверена на Windows. Перед исполнением локально проверить PowerShell синтаксис, заполнить параметры вне Git, подтвердить резервные копии, RDP/физический доступ и действующий rollback. Любой повторный запуск публичного кандидата, изменяющего Firewall, остаётся экспериментом, не production. Постоянный Kill Switch уже установлен оригинальным блоком из чата; не запускать trial/commit поверх него. Зелёный END обозначает завершение блока, не PASS.
 
 ## Портируемые исходники (кандидаты, НЕ испытаны после переноса)
 
@@ -53,3 +63,7 @@
 ## Пакетный аудит
 
 Испытанные блоки Pktmon и анализаторов v0.1/v0.2/offload diagnostics находятся в исходном чате; публичные исходники исторических capture/v0.1/v0.2/offload блоков пока не перенесены. [Спецификация и регрессионные результаты](../docs/operations/packet-security-audit.md) фиксируют PASS оригинального v0.3. [Портируемый v0.3-P1](pcapng/README.md) опубликован и принят для ограниченного аудита (Windows regression/Analyze A/B + 3 negative tests PASS). Использовать текущие параметры NIC/endpoint локально, не переносить IP/MAC/host или raw evidence в Git. Отдельно проверять Pktmon Component ID при каждом захвате.
+
+## Эксплуатационные команды
+
+Полный испытанный оригинал 10-PERMANENT-COMMIT, C–F, crash, reboot и 10A находится в исходном чате; публичная параметризованная редакция этих управляющих блоков не опубликована и не принята как installer. Пошаговый фактический порядок установки и критерии — [итог](../docs/operations/permanent-acceptance.md), процедура ручного аварийного восстановления — [recovery](../docs/operations/recovery.md). Не запускать recovery без решения оператора. При нормальной эксплуатации скрипты не нужны; изменение среды требует целевого повторного теста. P1 успешно проанализировал восемь строгих захватов, не выдаёт автоматического PASS безопасности.

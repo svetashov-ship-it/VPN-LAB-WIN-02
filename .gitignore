@@ -24,3 +24,6 @@ config/*.json
 
 # Local packet audit including decoded text and reports
 security-audit/
+
+# Permanent recovery bundles contain local task XML and policy copies
+permanent-commit/
