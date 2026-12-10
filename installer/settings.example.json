@@ -1,0 +1,15 @@
+{
+  "SchemaVersion": 1,
+  "HostName": "REPLACE-LOCALLY",
+  "EthernetAlias": "REPLACE-ADAPTER",
+  "EthernetMac": "00-00-00-00-00-00",
+  "TunAlias": "happ-xray",
+  "LanCidr": "192.0.2.0/24",
+  "DhcpServer": "192.0.2.1",
+  "RdpClient": "192.0.2.20",
+  "VpnEndpoint": "198.51.100.10",
+  "ExpectedEgress": "203.0.113.10",
+  "XrayPath": "C:\\Program Files\\FlyFrogLLC\\Happ\\core\\xray.exe",
+  "XraySha256": "REPLACE-WITH-VERIFIED-SHA256",
+  "ConfirmUnmanaged": false
+}
