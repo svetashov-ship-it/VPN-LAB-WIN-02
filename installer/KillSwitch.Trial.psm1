@@ -224,12 +224,12 @@ function Assert-KsRecoveryResult {
 }
 
 function Wait-KsRecovery {
-    param([string]$Directory,[string]$Name,[datetime]$RequestedUtc,[switch]$ProbeOnly)
+    param([string]$Directory,[string]$Name,[datetime]$RequestedUtc,[switch]$ProbeOnly,[datetime]$PreviousRunTime=[datetime]::MinValue)
     $until=[datetime]::UtcNow.AddSeconds(180)
     do {
         $t=Get-KsRecoveryTask $Name
         $i=Get-ScheduledTaskInfo -TaskName $Name -TaskPath '\'
-        if ($i.LastRunTime.ToUniversalTime() -ge $RequestedUtc.AddSeconds(-2) -and $t.State -eq 'Ready') {
+        if ($i.LastRunTime -gt $PreviousRunTime -and $i.LastRunTime.ToUniversalTime() -ge $RequestedUtc.AddSeconds(-2) -and $t.State -eq 'Ready') {
             Assert-KsRecoveryResult $Directory $Name -ProbeOnly:$ProbeOnly
             return
         }
