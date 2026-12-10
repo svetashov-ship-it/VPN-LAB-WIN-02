@@ -1,0 +1,34 @@
+name: Installer read-only checks
+on:
+  pull_request:
+    paths:
+      - 'installer/**'
+      - '.github/workflows/installer-readonly.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  powershell51:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Parse and test pure rule plan
+        shell: powershell
+        run: |
+          Write-Host '******** START: VPNKS-INSTALL-04-CI-SELFTEST ********' -ForegroundColor Red
+          try {
+              $ErrorActionPreference = 'Stop'
+              Write-Host ''
+              if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+                  throw 'Expected Windows PowerShell 5.1'
+              }
+              & .\installer\tests\Test-RulePlan.ps1
+          }
+          finally {
+              Write-Host ''
+              Write-Host '======== END: VPNKS-INSTALL-04-CI-SELFTEST ========' -ForegroundColor Green
+          }
