@@ -68,6 +68,9 @@ function Read-KsSettings {
     if ((Get-KsNetwork24 $network) -ne $s.LanCidr -or $network -like '192.0.2.*') {
         throw 'Specify the actual canonical LAN network /24'
     }
+    if ($network -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)') {
+        throw 'Only RFC1918 LAN networks are supported'
+    }
     foreach ($n in @('DhcpServer','RdpClient')) {
         $ip = ConvertTo-KsIPv4 $s.$n
         if ((Get-KsNetwork24 $ip) -ne $s.LanCidr -or $ip.Split('.')[3] -in @('0','255')) {
@@ -112,6 +115,12 @@ function Get-KsInventory {
     $routes = @(Get-NetRoute | Where-Object { $_.DestinationPrefix -in @('0.0.0.0/0','::/0') } |
         Select-Object InterfaceAlias,InterfaceIndex,AddressFamily,NextHop,RouteMetric)
     $xray = @(Get-CimInstance Win32_Process -Filter "Name='xray.exe'" | Select-Object ProcessId,ExecutablePath)
+    $physicalConfigs=@(Get-CimInstance Win32_NetworkAdapterConfiguration | Where-Object {
+        $_.InterfaceIndex -in @($physical.InterfaceIndex) -and $_.IPEnabled
+    } | Select-Object InterfaceIndex,DHCPEnabled,DHCPServer,DefaultIPGateway,IPAddress,IPSubnet)
+    $hashes=@(foreach ($path in @($xray.ExecutablePath | Where-Object { $_ } | Sort-Object -Unique)) {
+        [pscustomobject]@{Path=$path;SHA256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
+    })
     $connections = @(Get-NetTCPConnection -State Established -ErrorAction Stop)
     $ids = @($xray | ForEach-Object { $_.ProcessId })
     $rp = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name PortNumber).PortNumber
@@ -120,7 +129,7 @@ function Get-KsInventory {
     $gr = @(Get-NetFirewallRule -PolicyStore localhost)
     [pscustomobject]@{
         HostName=$env:COMPUTERNAME; PhysicalAdapters=$physical; Adapters=$adapters; Addresses=$ip
-        DefaultRoutes=$routes; XrayProcesses=$xray
+        DefaultRoutes=$routes; PhysicalNetworkConfiguration=$physicalConfigs; XrayProcesses=$xray; ObservedXrayHashes=$hashes
         EndpointCandidates=@($connections | Where-Object { $_.OwningProcess -in $ids } |
             Select-Object OwningProcess,LocalAddress,LocalPort,RemoteAddress,RemotePort)
         RdpPort=$rp; RdpSessions=@($connections | Where-Object { $_.LocalPort -eq $rp } | Select-Object LocalAddress,RemoteAddress)
