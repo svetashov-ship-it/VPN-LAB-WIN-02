@@ -132,6 +132,7 @@ try {
     }
     if (@(Get-NetFirewallRule -PolicyStore localhost).Count -ne 9) { throw 'Unexpected prepared rule count' }
     Invoke-KsGpUpdate
+    $null=Assert-KsPreparedRules $s
     $null=Assert-KsHostConfig $s -Expected ON
     Assert-KsTrialWindow $dir $timerArgs $deadline $timerXml -MinimumSeconds 180
     Set-NetFirewallProfile -PolicyStore localhost -Profile Domain,Private,Public -DefaultOutboundAction Block -AllowLocalFirewallRules False -LogBlocked True
@@ -169,10 +170,14 @@ catch {
     throw $failure
 }
 finally {
-    if ($null -ne $lock) {
-        if ($held) { $lock.ReleaseMutex() }
-        $lock.Dispose()
+    try {
+        if ($null -ne $lock) {
+            if ($held) { $lock.ReleaseMutex() }
+            $lock.Dispose()
+        }
     }
-    Write-Host ''
-    Write-Host '======== END: VPNKS-INSTALL-01-DISCOVER-PLAN ========' -ForegroundColor Green
+    finally {
+        Write-Host ''
+        Write-Host '======== END: VPNKS-INSTALL-01-DISCOVER-PLAN ========' -ForegroundColor Green
+    }
 }
