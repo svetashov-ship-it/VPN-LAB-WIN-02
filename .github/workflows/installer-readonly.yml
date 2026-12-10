@@ -27,6 +27,7 @@ jobs:
                   throw 'Expected Windows PowerShell 5.1'
               }
               & .\installer\tests\Test-RulePlan.ps1
+              & .\installer\tests\Test-RecoveryPlan.ps1
           }
           finally {
               Write-Host ''
