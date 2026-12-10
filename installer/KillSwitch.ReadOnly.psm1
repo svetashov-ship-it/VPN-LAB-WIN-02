@@ -38,7 +38,7 @@ function Assert-KsPublicEndpoint {
 
 function Read-KsSettings {
     param([Parameter(Mandatory)][string]$Path)
-    $s = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    $s = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
     $fields = @('SchemaVersion','HostName','EthernetAlias','EthernetMac','TunAlias','LanCidr','DhcpServer',
                 'RdpClient','VpnEndpoint','ExpectedEgress','XrayPath','XraySha256','ConfirmUnmanaged')
     $names = @($s.PSObject.Properties.Name)
@@ -288,17 +288,9 @@ function Assert-KsRuleFilters {
     # next validation revision. Do not equate this scoped comparison with WFP proof.
 }
 
-function Assert-KsPolicy {
+function Assert-KsPreparedRules {
     param($Settings)
     $plan=@(Get-KsRulePlan $Settings)
-    $g=@(Get-NetFirewallProfile -PolicyStore localhost)
-    $a=@(Get-NetFirewallProfile -PolicyStore ActiveStore)
-    if ($g.Count -ne 3 -or $a.Count -ne 3 -or @($g | Where-Object {
-        $_.DefaultOutboundAction -ne 'Block' -or $_.AllowLocalFirewallRules -ne 'False' -or $_.LogBlocked -ne 'True'
-    }).Count -ne 0 -or @($a | Where-Object {
-        $_.Enabled -ne 'True' -or $_.DefaultInboundAction -ne 'Block' -or $_.DefaultOutboundAction -ne 'Block' -or
-        $_.AllowLocalFirewallRules -ne 'False' -or $_.LogBlocked -ne 'True'
-    }).Count -ne 0) { throw 'Strict GPO profile mismatch' }
     $local=@(Get-NetFirewallRule -PolicyStore localhost)
     $active=@(Get-NetFirewallRule -PolicyStore ActiveStore -TracePolicyStore)
     $ks=@($active | Where-Object { $_.Name -like 'VPNLAB-KS-GPO-*' })
@@ -310,6 +302,22 @@ function Assert-KsPolicy {
         Assert-KsRuleFilters $l[0] $spec
         Assert-KsRuleFilters $e[0] $spec -Effective
     }
+    return $plan
+}
+
+function Assert-KsPolicy {
+    param($Settings)
+    $plan=@(Get-KsRulePlan $Settings)
+    $g=@(Get-NetFirewallProfile -PolicyStore localhost)
+    $a=@(Get-NetFirewallProfile -PolicyStore ActiveStore)
+    if ($g.Count -ne 3 -or $a.Count -ne 3 -or @($g | Where-Object {
+        $_.DefaultOutboundAction -ne 'Block' -or $_.AllowLocalFirewallRules -ne 'False' -or $_.LogBlocked -ne 'True'
+    }).Count -ne 0 -or @($a | Where-Object {
+        $_.Enabled -ne 'True' -or $_.DefaultInboundAction -ne 'Block' -or $_.DefaultOutboundAction -ne 'Block' -or
+        $_.AllowLocalFirewallRules -ne 'False' -or $_.LogBlocked -ne 'True'
+    }).Count -ne 0) { throw 'Strict GPO profile mismatch' }
+    $null=Assert-KsPreparedRules $Settings
+    $active=@(Get-NetFirewallRule -PolicyStore ActiveStore -TracePolicyStore)
     $unexpected=@($active | Where-Object {
         $_.Enabled -eq 'True' -and $_.Name -notlike 'VPNLAB-KS-GPO-*' -and
         ($_.PolicyStoreSourceType -eq 'GroupPolicy' -or
@@ -319,4 +327,4 @@ function Assert-KsPolicy {
     return $plan
 }
 
-Export-ModuleMember -Function Read-KsSettings,Assert-KsWindows,Get-KsInventory,Assert-KsHostConfig,Assert-KsCleanBaseline,Get-KsRulePlan,Assert-KsPolicy,ConvertTo-KsIPv4,Get-KsNetwork24,Assert-KsSet
+Export-ModuleMember -Function Read-KsSettings,Assert-KsWindows,Get-KsInventory,Assert-KsHostConfig,Assert-KsCleanBaseline,Get-KsRulePlan,Assert-KsPreparedRules,Assert-KsPolicy,ConvertTo-KsIPv4,Get-KsNetwork24,Assert-KsSet
