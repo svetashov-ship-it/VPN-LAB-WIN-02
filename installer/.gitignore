@@ -1,0 +1,8 @@
+settings.local.json
+*.local.json
+reports/
+evidence/
+backups/
+*.wfw
+*.etl
+*.pcapng
