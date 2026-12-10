@@ -6,7 +6,7 @@ try {
     $ErrorActionPreference='Stop'
     Write-Host ''
     $dir=Split-Path -Parent $PSScriptRoot
-    foreach ($path in @('Install-KillSwitch.ps1','Test-KillSwitch.ps1','KillSwitch.ReadOnly.psm1','tests\Test-RulePlan.ps1')) {
+    foreach ($path in @('Install-KillSwitch.ps1','Test-KillSwitch.ps1','KillSwitch.ReadOnly.psm1','KillSwitch.Trial.psm1','Restore-KillSwitch.ps1','tests\Test-RulePlan.ps1','tests\Test-RecoveryPlan.ps1')) {
         $tokens=$null; $errors=$null
         $null=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $dir $path),[ref]$tokens,[ref]$errors)
         if (@($errors).Count -ne 0) { throw "Parser error: $path : $($errors -join '; ')" }
