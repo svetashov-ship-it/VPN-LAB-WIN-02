@@ -55,7 +55,11 @@ function New-KsRecoveryDirectory {
 
 function Get-KsRollbackCode {
     param([string]$Directory,[string]$HostName,[string[]]$Names,[switch]$ProbeOnly)
-    $d=@{Directory=$Directory;HostName=$HostName;Names=$Names;ProbeOnly=[bool]$ProbeOnly}
+    $fixed=@('TUN','XRAY','LAN','RDP-TCP','RDP-UDP','DHCP-OUT','DHCP-IN','DNS-BLOCK-TCP','DNS-BLOCK-UDP' | ForEach-Object { 'VPNLAB-KS-GPO-'+$_ })
+    if ($Names.Count -ne 9 -or @(Compare-Object -ReferenceObject $fixed -DifferenceObject $Names).Count -ne 0) {
+        throw 'Rollback worker accepts only the nine project rule identities'
+    }
+    $d=[ordered]@{Directory=$Directory;HostName=$HostName;Names=$Names;ProbeOnly=[bool]$ProbeOnly}
     $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $d -Compress)))
     $template=@'
 Write-Host '******** START: VPNKS-INSTALL-05-SYSTEM-RECOVERY ********' -ForegroundColor Red
@@ -85,7 +89,10 @@ try {
             $_.InheritanceFlags -ne ([Security.AccessControl.InheritanceFlags]'ContainerInherit,ObjectInherit') -or $_.PropagationFlags -ne 'None'
         }).Count -ne 0 -or @($ar.IdentityReference.Value | Sort-Object -Unique).Count -ne 2) { throw 'Unexpected recovery ACL' }
     $names=@($d.Names)
-    if ($names.Count -ne 9 -or @($names | Sort-Object -Unique).Count -ne 9) { throw 'Invalid embedded rule inventory' }
+    $fixed=@('TUN','XRAY','LAN','RDP-TCP','RDP-UDP','DHCP-OUT','DHCP-IN','DNS-BLOCK-TCP','DNS-BLOCK-UDP' | ForEach-Object { 'VPNLAB-KS-GPO-'+$_ })
+    if ($names.Count -ne 9 -or @(Compare-Object -ReferenceObject $fixed -DifferenceObject $names).Count -ne 0) {
+        throw 'Invalid embedded rule inventory'
+    }
     $log=Join-Path $dir $(if ($d.ProbeOnly) {'probe.log'} else {'rollback.log'})
     if (Test-Path -LiteralPath $log) {
         $i=Get-Item -LiteralPath $log -Force
