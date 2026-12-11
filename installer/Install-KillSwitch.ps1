@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1 x64, elevated, second test PC only.
-# Candidate 0.2.1: Discover/Plan read-only; Trial explicitly authorized.
+# Candidate 0.2.2: Discover/Plan read-only; Trial explicitly authorized.
 [CmdletBinding()]
 param(
     [ValidateSet('Discover','Plan','Trial')][string]$Mode='Discover',
