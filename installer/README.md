@@ -1,4 +1,4 @@
-# Portable Kill Switch — кандидат 0.2 / этап 04
+# Portable Kill Switch — кандидат 0.2.1 / этап 04
 
 **НЕ УСТАНОВЩИК PRODUCTION.** Реализованы read-only discovery/plan, ограниченная проверка фильтров, короткие HTTPS-пробы и отдельный явно разрешаемый временный Trial с резервированием и SYSTEM rollback. Trial и Restore/Cleanup изменяют Local GPO и/или задачи планировщика; НЕ запускать до практической проверки на втором ПК с физическим аварийным доступом. Постоянная активация ещё отсутствует. Не использовать на действующем лабораторном ПК как замену его принятой политике. 
 
@@ -53,3 +53,7 @@ Restore-KillSwitch.ps1: передать точный TrialDirectory из выв
 Все entry points: Windows PowerShell 5.1 x64, компьютер указывается в инструкции. Красный START и зелёный END с ровно 8 символами, END в finally; зелёный END не означает PASS. Library module — не отдельно исполняемый командный блок. Никаких локальных настроек или сырых отчётов в публичном Git. 
 
 **Проверки текущей публикации:** Windows PowerShell 5.1 AST/RulePlan CI первой ревизии PASS. Новые проверки worker и AST 0.2 добавлены, результат новой CI ревизии следует проверить отдельно. Реальная регистрация задач, изменение GPO, SYSTEM probe/rollback и восстановление на Windows не испытаны. Никаких заявлений о production readiness. Действующий лабораторный Kill Switch не изменён.
+
+## Исправление 0.2.1 — первый запуск на втором ПК (2026-12-11)
+
+PREFLIGHT: загрузка, Git blob integrity и AST двух файлов 0.2 PASS. Discover запущен через дочерний Windows PowerShell 5.1 с -File из другого рабочего каталога. До START установщика завершился ошибкой Join-Path: пустой PSScriptRoot при вычислении default SettingsPath в param; exit1. Firewall/GPO/tasks не изменялись. Исправление: вычислять default SettingsPath только внутри тела сценария, после START; Discover не обращается к настройкам вовсе. Аналогично исправлен Test-KillSwitch. Добавлена CI-регрессия Test-EntryPoints.ps1: дочерние процессы с реальными entry points и безопасной fixture-библиотекой, Discover без settings, Plan/Policy с default и explicit settings, другой CWD, путь с пробелами. Это тест запуска/привязки параметров, не реальная NetSecurity или установка. Результат исправленного Discover на втором ПК ещё не получен. Не публиковать реальные host/MAC/IP/пути. Trial, rollback и permanent commit не испытаны переносимым комплектом.
