@@ -62,6 +62,38 @@ try {
     Assert-Rejected { Assert-KsSet 'extra allow' @('192.0.2.1') @('192.0.2.1','Any') } 'broadened address'
     Assert-Rejected { Assert-KsSet 'missing port' @('443') @('Any') } 'broadened port'
     Assert-Rejected { Read-KsSettings (Join-Path $dir 'settings.example.json') } 'example cannot authorize plan'
+    # Synthetic reproduction of the second PC: miniports Up but no L3 state.
+    $adapters=@(
+        [pscustomobject]@{Name='Ethernet-test';Status='Up';InterfaceIndex=10;HardwareInterface=$true;InterfaceDescription='Fixture Ethernet'}
+        [pscustomobject]@{Name='happ-xray';Status='Up';InterfaceIndex=41;HardwareInterface=$false;InterfaceDescription='Happ Tunnel'}
+        [pscustomobject]@{Name='Fixture monitor';Status='Up';InterfaceIndex=16;HardwareInterface=$false;InterfaceDescription='WAN Miniport (Network Monitor)'}
+        [pscustomobject]@{Name='Fixture IPv4';Status='Up';InterfaceIndex=13;HardwareInterface=$false;InterfaceDescription='WAN Miniport (IP)'}
+        [pscustomobject]@{Name='Fixture IPv6';Status='Up';InterfaceIndex=3;HardwareInterface=$false;InterfaceDescription='WAN Miniport (IPv6)'}
+    )
+    $devices=@(
+        [pscustomobject]@{InterfaceIndex=41;ServiceName='wintun';PNPDeviceID='SWD\WINTUN\{00000000-0000-0000-0000-000000000001}'}
+        [pscustomobject]@{InterfaceIndex=16;ServiceName='NdisWan';PNPDeviceID='SWD\MSRRAS\MS_NDISWANBH'}
+        [pscustomobject]@{InterfaceIndex=13;ServiceName='NdisWan';PNPDeviceID='SWD\MSRRAS\MS_NDISWANIP'}
+        [pscustomobject]@{InterfaceIndex=3;ServiceName='NdisWan';PNPDeviceID='SWD\MSRRAS\MS_NDISWANIPV6'}
+    )
+    Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses @() -Routes @() -IpInterfaces @()
+    Write-Host 'PASS verified Wintun and three inert RRAS miniports'
+    Assert-KsAdapterCompatibility -Settings $s -Adapters @($adapters | Where-Object Name -ne 'happ-xray') -Devices $devices -Addresses @() -Routes @() -IpInterfaces @()
+    Write-Host 'PASS inert miniports with TUN absent'
+    foreach ($index in @(16,13,3)) {
+        $state=@([pscustomobject]@{InterfaceIndex=$index})
+        Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses $state -Routes @() -IpInterfaces @() } "miniport with IP rejected: $index"
+        Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses @() -Routes $state -IpInterfaces @() } "miniport with route rejected: $index"
+        Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses @() -Routes @() -IpInterfaces $state } "miniport with IP interface rejected: $index"
+    }
+    $extra=[pscustomobject]@{Name='Unknown';Status='Up';InterfaceIndex=99;HardwareInterface=$false;InterfaceDescription='Unknown'}
+    Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters @($adapters+$extra) -Devices $devices -Addresses @() -Routes @() -IpInterfaces @() } 'unknown adapter rejected'
+    $devices[2].PNPDeviceID='SWD\OTHER\UNVERIFIED'
+    Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses @() -Routes @() -IpInterfaces @() } 'miniport description alone insufficient'
+    $devices[2].PNPDeviceID='SWD\MSRRAS\MS_NDISWANIP'
+    $devices[0].ServiceName='other'
+    Assert-Rejected { Assert-KsAdapterCompatibility -Settings $s -Adapters $adapters -Devices $devices -Addresses @() -Routes @() -IpInterfaces @() } 'TUN alias alone insufficient'
+    $devices[0].ServiceName='wintun'
     Write-Host 'RULEPLAN_SELFTEST=PASS'
     Write-Host 'LIVE_WINDOWS_POLICY_TEST=NOT_PERFORMED'
 }
