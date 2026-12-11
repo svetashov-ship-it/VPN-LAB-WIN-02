@@ -1,9 +1,9 @@
 # Windows PowerShell 5.1 x64, elevated, second test PC only.
-# Candidate 0.2: Discover/Plan read-only; Trial explicitly authorized.
+# Candidate 0.2.1: Discover/Plan read-only; Trial explicitly authorized.
 [CmdletBinding()]
 param(
     [ValidateSet('Discover','Plan','Trial')][string]$Mode='Discover',
-    [string]$SettingsPath=(Join-Path $PSScriptRoot 'settings.local.json'),
+    [string]$SettingsPath,
     [ValidateRange(10,30)][int]$TrialMinutes=15,
     [switch]$AuthorizeTrial,
     [switch]$ConfirmConsoleAccess,
@@ -29,6 +29,10 @@ try {
         return
     }
 
+    if (-not $PSBoundParameters.ContainsKey('SettingsPath')) {
+        $SettingsPath=Join-Path $PSScriptRoot 'settings.local.json'
+    }
+    if ([string]::IsNullOrWhiteSpace($SettingsPath)) { throw 'SettingsPath cannot be empty' }
     $s=Read-KsSettings $SettingsPath
     Assert-KsHostConfig $s -Expected ON | Format-List
     Assert-KsCleanBaseline
