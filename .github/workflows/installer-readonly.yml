@@ -28,6 +28,7 @@ jobs:
               }
               & .\installer\tests\Test-RulePlan.ps1
               & .\installer\tests\Test-RecoveryPlan.ps1
+              & .\installer\tests\Test-EntryPoints.ps1
           }
           finally {
               Write-Host ''
