@@ -4,7 +4,7 @@
 param(
     [ValidateSet('Policy','Quick')][string]$Mode='Policy',
     [ValidateSet('ON','OFF','ANY')][string]$Expected='ANY',
-    [string]$SettingsPath=(Join-Path $PSScriptRoot 'settings.local.json')
+    [string]$SettingsPath
 )
 Write-Host '******** START: VPNKS-INSTALL-02-TEST-POLICY ********' -ForegroundColor Red
 try {
@@ -13,6 +13,10 @@ try {
     Import-Module (Join-Path $PSScriptRoot 'KillSwitch.ReadOnly.psm1') -Force -ErrorAction Stop
     if ($Mode -eq 'Quick' -and $Expected -eq 'ANY') { throw 'Quick requires explicit Expected ON or OFF' }
     Assert-KsWindows
+    if (-not $PSBoundParameters.ContainsKey('SettingsPath')) {
+        $SettingsPath=Join-Path $PSScriptRoot 'settings.local.json'
+    }
+    if ([string]::IsNullOrWhiteSpace($SettingsPath)) { throw 'SettingsPath cannot be empty' }
     $s=Read-KsSettings $SettingsPath
     $hostFacts=Assert-KsHostConfig $s -Expected $Expected
     $hostFacts | Format-List
